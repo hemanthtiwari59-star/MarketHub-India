@@ -1,8 +1,10 @@
 # Verification record · 16 December 2026
 
+The results below predate the JavaScript and JSX conversion. To check the current frontend, run `npm.cmd run lint` and `npm.cmd run build` after installing dependencies. ESLint reads JSX directly and Vite builds the browser bundle.
+
 ## Monitoring, history and Amazon update
 
-The final frontend built with TypeScript and Vite. Frontend lint and 21 JavaScript checks passed. Vite warned about ignored Lucide module directives. A network-free DOM check exercised the compiled UI for all four presets, custom and invalid dates, an empty period, a single point, the three grouping modes and the extra Amazon request. Eighteen synthetic history series checked the backend date bounds and grouping.
+The earlier frontend built with Vite. Frontend lint and 21 JavaScript checks passed. Vite warned about ignored Lucide module directives. A network-free DOM check exercised the compiled UI for all four presets, custom and invalid dates, an empty period, a single point, the three grouping modes and the extra Amazon request. Eighteen synthetic history series checked the backend date bounds and grouping.
 
 The updated OpenAPI schema contains 31 operations. Controlled Amazon responses exercised the India request, INR parsing, ASIN matching, incompatible offers, page selection and replacement of a cached empty result. One live diagnostic reserved a local attempt. Windows denied the outbound connection, so the provider response and actual credit balance were not verified.
 
@@ -21,7 +23,7 @@ Tests used isolated accounts, temporary databases and controlled store responses
 | Migration comparison | All 878 current PostgreSQL records matched. All 154 catalogue, overview, filtering and history responses agreed across 32 products. |
 | Chrome browser journeys | 6 passed, including cancellation and confirmation of a sample and narrow-screen layout |
 | JavaScript display checks | 21 passed |
-| TypeScript, frontend lint and bundled UI | The browser journeys used the unchanged production frontend. The earlier production build reported ignored Lucide module directives. |
+| Frontend lint and bundled UI | The browser journeys used the unchanged production frontend. The earlier production build reported ignored Lucide module directives. |
 | Separate integration exercise | 31 operations matched the generated OpenAPI paths and each returned a successful response. CSV export also exercised. |
 | Local Redis | Two identical two-store submissions with stub responses made two total upstream calls. The second submission used two Redis hits. Key expiry checked. |
 | Local TLS mail receiver | Five messages captured for signup, resend, reset, a rule-triggered alert and the admin simulation. The simulation left observations, notifications and the shared search counter unchanged. |

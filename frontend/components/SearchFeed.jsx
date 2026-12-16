@@ -1,29 +1,7 @@
-import { useState, type FormEvent } from 'react'
-import { api, confirmAction, stamp, store, type Actions } from './ui'
+import { useState } from 'react'
+import { api, confirmAction, stamp, store } from './ui'
 
-type Target = {
-  id: number
-  provider: string
-  sku: string
-  enabled: number
-  attempted: number | null
-  automatic: number
-  received: number | null
-  error: string | null
-  due: number
-}
-export type Feed = {
-  active: boolean
-  discovery: boolean
-  attempts: number
-  limit: number
-  seconds: number
-  blocked: string | null
-  cooldown: number
-  targets: Target[]
-}
-
-export function SearchFeed({ feed, actions }: { feed: Feed; actions: Actions }) {
+export function SearchFeed({ feed, actions }) {
   const [busy, setBusy] = useState(false)
   const [paired, setPaired] = useState(false)
   const [message, setMessage] = useState('')
@@ -47,12 +25,12 @@ export function SearchFeed({ feed, actions }: { feed: Feed; actions: Actions }) 
       actions.refresh()
       actions.notice(enabled ? 'Buyer search enabled' : 'Buyer search paused')
     } catch (e) {
-      actions.notice((e as Error).message)
+      actions.notice(e.message)
     } finally {
       setBusy(false)
     }
   }
-  async function save(e: FormEvent<HTMLFormElement>) {
+  async function save(e) {
     e.preventDefault()
     const form = e.currentTarget
     const data = Object.fromEntries(new FormData(form))
@@ -65,18 +43,18 @@ export function SearchFeed({ feed, actions }: { feed: Feed; actions: Actions }) 
       actions.notice('Listings scheduled. Refresh to check results.')
       actions.refresh()
     } catch (e) {
-      setMessage((e as Error).message)
+      setMessage(e.message)
     } finally {
       setBusy(false)
     }
   }
-  async function toggle(t: Target) {
+  async function toggle(t) {
     setBusy(true)
     try {
       await api('/admin/search1api/' + t.id, { enabled: !t.enabled }, 'PUT')
       actions.refresh()
     } catch (e) {
-      actions.notice((e as Error).message)
+      actions.notice(e.message)
     } finally {
       setBusy(false)
     }

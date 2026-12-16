@@ -1,15 +1,9 @@
 import { useId, useState } from 'react'
 import { Package } from 'lucide-react'
 
-type Props = {
-  art?: string
-  image?: string | null
-  offers?: { image: string | null }[]
-  large?: boolean
-}
-export function Thumb({ art, image, offers, large }: Props) {
+export function Thumb({ art, image, offers, large }) {
   const id = useId().replaceAll(':', '')
-  const [failed, fail] = useState<string[]>([])
+  const [failed, fail] = useState([])
   const src = [image, ...(offers || []).map((o) => o.image)].find((s) => s && !failed.includes(s))
   const black = 'url(#' + id + 'b)',
     metal = 'url(#' + id + 'm)',

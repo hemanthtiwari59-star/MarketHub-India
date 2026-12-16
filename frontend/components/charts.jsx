@@ -22,16 +22,9 @@ import {
   stamp,
   store,
   useData,
-  type Actions,
-  type Filters,
-  type Item,
-  type Point,
-  type Report,
-  type Results,
-  type Series,
 } from './ui'
 
-export function Dates({ filters, set }: { filters: Filters; set: (f: Filters) => void }) {
+export function Dates({ filters, set }) {
   const [custom, show] = useState(false)
   const [draft, edit] = useState(filters)
   const invalid =
@@ -63,7 +56,7 @@ export function Dates({ filters, set }: { filters: Filters; set: (f: Filters) =>
         </select>
       </label>
       {custom &&
-        (['start', 'end'] as const).map((key) => (
+        ['start', 'end'].map((key) => (
           <input
             key={key}
             aria-label={key}
@@ -92,10 +85,10 @@ export function Dates({ filters, set }: { filters: Filters; set: (f: Filters) =>
     </>
   )
 }
-
 const colors = ['#6454e9', '#10a895']
-function Plot({ lines, group, filters }: { lines: Series[]; group: string; filters: Filters }) {
-  const [cursor, set] = useState<number | null>(null)
+
+function Plot({ lines, group, filters }) {
+  const [cursor, set] = useState(null)
   const points = lines.flatMap((s) => s.points)
   const prices = points.flatMap((p) => (p.price == null ? [] : [p.price]))
   const starts = lines.flatMap((s) => (s.firstAt ? [s.firstAt] : []))
@@ -128,15 +121,14 @@ function Plot({ lines, group, filters }: { lines: Series[]; group: string; filte
   const min = Math.min(...prices),
     max = Math.max(...prices)
   const { base, step } = axisBounds(min, max)
-  const x = (label: string) =>
-    span ? 8 + (584 * Math.max(0, Date.parse(label) - first)) / span : 300
-  const y = (price: number) => 216 - (200 * (price - base)) / (step * 5)
-  const position = (p: Point) => x(p.label) + ',' + y(p.price!)
-  const nearest = (px: number) =>
+  const x = (label) => (span ? 8 + (584 * Math.max(0, Date.parse(label) - first)) / span : 300)
+  const y = (price) => 216 - (200 * (price - base)) / (step * 5)
+  const position = (p) => x(p.label) + ',' + y(p.price)
+  const nearest = (px) =>
     dates.reduce((a, b) => (Math.abs(x(a) - px) < Math.abs(x(b) - px) ? a : b))
   const label = cursor == null ? null : nearest(cursor)
   const target = label ? x(label) : 0
-  const format = (s: string) =>
+  const format = (s) =>
     new Intl.DateTimeFormat('en-IN', {
       day: 'numeric',
       month: 'short',
@@ -203,7 +195,7 @@ function Plot({ lines, group, filters }: { lines: Series[]; group: string; filte
                     <stop offset="1" stopColor={colors[i]} stopOpacity=".01" />
                   </linearGradient>
                 </defs>
-                {(segments(line.points, group) as Point[][]).map((part, j) => {
+                {segments(line.points, group).map((part, j) => {
                   const d = 'M' + part.map(position).join(' L')
                   const last = part[part.length - 1]
                   return (
@@ -223,7 +215,7 @@ function Plot({ lines, group, filters }: { lines: Series[]; group: string; filte
                       />
                       <circle
                         cx={x(last.label)}
-                        cy={y(last.price!)}
+                        cy={y(last.price)}
                         r={part.length === 1 ? 6 : 4}
                         fill={colors[i]}
                         stroke="white"
@@ -271,15 +263,8 @@ function Plot({ lines, group, filters }: { lines: Series[]; group: string; filte
     </>
   )
 }
-export function History({
-  id,
-  filters,
-  detail = false,
-}: {
-  id: number
-  filters: Filters
-  detail?: boolean
-}) {
+
+export function History({ id, filters, detail = false }) {
   const [group, set] = useState('day')
   const [revision, refresh] = useState(0)
   useEffect(() => {
@@ -288,10 +273,7 @@ export function History({
     }, 60000)
     return () => clearInterval(timer)
   }, [])
-  const state = useData<Series[]>(
-    '/products/' + id + '/history?' + query({ ...filters, group }),
-    revision,
-  )
+  const state = useData('/products/' + id + '/history?' + query({ ...filters, group }), revision)
   return (
     <>
       {detail && (
@@ -353,7 +335,7 @@ export function History({
   )
 }
 
-export function Drops({ items }: { items: Item[] }) {
+export function Drops({ items }) {
   if (!items.length) return <Empty>No price drops in this period.</Empty>
   return (
     <div>
@@ -372,7 +354,8 @@ export function Drops({ items }: { items: Item[] }) {
     </div>
   )
 }
-export function Summary({ data, personal = false }: { data: Report; personal?: boolean }) {
+
+export function Summary({ data, personal = false }) {
   const cards = [
     {
       name: personal ? 'Tracked products' : 'Products',
@@ -399,7 +382,8 @@ export function Summary({ data, personal = false }: { data: Report; personal?: b
     </div>
   )
 }
-export function Rows({ items }: { items: Item[] }) {
+
+export function Rows({ items }) {
   if (!items.length) return <Empty>No observations match these filters.</Empty>
   return (
     <div className="scroll">
@@ -451,12 +435,13 @@ export function Rows({ items }: { items: Item[] }) {
     </div>
   )
 }
-export function Overview({ session, version }: Actions) {
-  const [filters, set] = useState<Filters>(range(30, Date.now()))
+
+export function Overview({ session, version }) {
+  const [filters, set] = useState(range(30, Date.now()))
   const [selected, select] = useState(0)
   const [all, show] = useState(false)
-  const state = useData<Report>('/overview?' + query(filters), version)
-  const products = useData<Results>('/products?size=50', version)
+  const state = useData('/overview?' + query(filters), version)
+  const products = useData('/products?size=50', version)
   const chosen = products.data?.items.find((p) => p.id === selected) || products.data?.items[0]
   const data = state.data
   return (

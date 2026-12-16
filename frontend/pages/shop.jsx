@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Heart, BellPlus, ExternalLink, SlidersHorizontal, ArrowLeft, Check } from 'lucide-react'
 import {
   confirmAction,
@@ -18,17 +18,12 @@ import {
   snapshot,
   range,
   Delta,
-  type Actions,
-  type Filters,
-  type Product,
-  type Results,
-  type Watch,
 } from '../components/ui'
 import { Dates, History } from '../components/charts'
 import { Thumb } from '../components/art'
 import { cardTitle, cardSubtitle } from '../logic'
 
-function CardName({ p }: { p: Product }) {
+function CardName({ p }) {
   const title = cardTitle(p.title)
   const subtitle = cardSubtitle(title, p.variant, p.region)
   return (
@@ -39,7 +34,7 @@ function CardName({ p }: { p: Product }) {
   )
 }
 
-function HeartButton({ product, actions }: { product: Product; actions: Actions }) {
+function HeartButton({ product, actions }) {
   const saved = !!product.watch?.saved
   const [busy, set] = useState(false)
   async function toggle() {
@@ -50,7 +45,7 @@ function HeartButton({ product, actions }: { product: Product; actions: Actions 
       actions.notice(saved ? 'Removed from wishlist' : 'Added to wishlist')
       actions.refresh()
     } catch (e) {
-      actions.notice((e as Error).message)
+      actions.notice(e.message)
     } finally {
       set(false)
     }
@@ -67,13 +62,12 @@ function HeartButton({ product, actions }: { product: Product; actions: Actions 
     </button>
   )
 }
-
-const collections: Record<string, string> = {
+const collections = {
   wishlist: 'saved',
   tracked: 'tracking',
   alerts: 'alerts',
 }
-const labels: Record<string, string> = {
+const labels = {
   found: 'Results received',
   cached: 'Saved results',
   local: 'Recent prices',
@@ -82,15 +76,8 @@ const labels: Record<string, string> = {
   unavailable: 'Temporarily unavailable',
   empty: 'No matching offers on this page',
 }
-export function Discover({
-  route,
-  params,
-  actions,
-}: {
-  route: string
-  params: Filters
-  actions: Actions
-}) {
+
+export function Discover({ route, params, actions }) {
   const collection = collections[route]
   const compare = route === 'compare'
   const discovery = !collection && actions.session.discovery
@@ -101,21 +88,21 @@ export function Discover({
   ).length
   const [open, show] = useState(false)
   const defaultSort = compare ? 'gap' : collection ? 'recent' : ''
-  const facets = useData<{ brand: string[]; category: string[] }>('/facets', actions.version)
-  const state = useData<Results>(
+  const facets = useData('/facets', actions.version)
+  const state = useData(
     '/products?' + query({ ...params, collection, sort: params.sort || defaultSort }),
     actions.version,
   )
-  const titles: Record<string, string> = {
+  const titles = {
     wishlist: 'Wishlist',
     tracked: 'Tracked products',
     alerts: 'Price alerts',
     compare: 'Compare prices',
     discover: params.q ? 'Search results' : 'Discover products',
   }
-  function filter(e: FormEvent<HTMLFormElement>) {
+  function filter(e) {
     e.preventDefault()
-    const values = Object.fromEntries(new FormData(e.currentTarget)) as Filters
+    const values = Object.fromEntries(new FormData(e.currentTarget))
     go(route, values)
   }
   return (
@@ -183,7 +170,7 @@ export function Discover({
           )}
         </div>
         <div id="more-filters" className="panel filters pad" hidden={!open}>
-          {(['category', 'brand'] as const).map((name) => (
+          {['category', 'brand'].map((name) => (
             <select
               aria-label={name}
               key={name + !!facets.data}
@@ -359,22 +346,22 @@ export function Discover({
   )
 }
 
-function WatchForm({ p, actions }: { p: Product; actions: Actions }) {
+function WatchForm({ p, actions }) {
   const w = p.watch
   const [busy, set] = useState(false)
-  async function update(next: Partial<Watch>) {
+  async function update(next) {
     set(true)
     try {
       await api('/watches/' + p.id, snapshot(w, next), 'PUT')
       actions.refresh()
       actions.notice(next.tracking ? 'Tracking preferences saved' : 'Tracking stopped')
     } catch (e) {
-      actions.notice((e as Error).message)
+      actions.notice(e.message)
     } finally {
       set(false)
     }
   }
-  function submit(e: FormEvent<HTMLFormElement>) {
+  function submit(e) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
     void update({
@@ -452,9 +439,9 @@ function WatchForm({ p, actions }: { p: Product; actions: Actions }) {
   )
 }
 
-export function Detail({ id, actions }: { id: string; actions: Actions }) {
-  const state = useData<Product>('/products/' + id, actions.version)
-  const [filters, set] = useState<Filters>(range(30, Date.now()))
+export function Detail({ id, actions }) {
+  const state = useData('/products/' + id, actions.version)
+  const [filters, set] = useState(range(30, Date.now()))
   const p = state.data
   if (!p) return <Load {...state} />
   return (

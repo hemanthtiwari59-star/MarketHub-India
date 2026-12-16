@@ -5,8 +5,7 @@ An Indian shopper should be able to compare the same variant and set an alert. A
 | Technology | Purpose | Include / Exclude / Defer | Justification | Alternative |
 |---|---|---|---|---|
 | [React](https://react.dev/learn) | Reusable views | Include | Reuse charts, account flows and filters across roles. Accept one build step. | DOM modules |
-| [TypeScript](https://www.typescriptlang.org/docs/handbook/react.html) | UI contracts | Include | Explicit nullable price and role states. Type checks add build time. | Plain JavaScript |
-| JavaScript | Browser runtime | Include | Small pure formatting and chart helpers are testable independently. Compiled TSX for views. | All TypeScript |
+| JavaScript and JSX | Browser logic and React views | Include | Components use JSX and share JavaScript helpers for prices and charts. ESLint checks for unresolved names and unused variables. API response shapes are documented in the [API reference](api.md). | Plain JavaScript without JSX |
 | [Vite](https://vite.dev/guide/) and Node | Dev server and build | Include | Static production assets and split role modules. No Node service after build. | Manual bundling |
 | [FastAPI](https://fastapi.tiangolo.com/features/), Pydantic, Uvicorn and Python | HTTP, validation and jobs | Include | Generated OpenAPI, built-in CSV, password hashing and SMTP. One service. | Express with separate validation, mail and spec tooling |
 | [Express](https://expressjs.com/en/guide/error-handling.html) and Node backend | REST | Exclude | Good for one-language teams. Duplicates selected API. | FastAPI |

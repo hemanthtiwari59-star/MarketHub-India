@@ -2,7 +2,7 @@
 
 Compare matching product variants on Amazon India and Flipkart, follow their price history in INR, and get alerts when a price drops or an item returns to stock.
 
-MarketHub uses React and TypeScript for the interface, FastAPI for the API and background worker, and MongoDB for products, observations, user sessions and jobs. Redis can cache searches. Email delivery and local monitoring are optional.
+MarketHub uses React with JavaScript (JSX) for the interface, FastAPI for the API and background worker, and MongoDB for products, observations, user sessions and jobs. Redis can cache searches. Email delivery and local monitoring are optional.
 
 ## Quick start on Windows
 
@@ -39,7 +39,7 @@ Live modes share the imports database. Demo accounts and saved items stay separa
 | `backend/` | API routes, authentication, matching, database access, worker and optional migration tools |
 | `frontend/pages/` | Account, shopping, reporting and administration screens |
 | `frontend/components/` | Shared controls, charts, product images and search settings |
-| `frontend/main.tsx`, `frontend/logic.js` | Navigation, application state and display helpers |
+| `frontend/main.jsx`, `frontend/logic.js` | Navigation, application state and display helpers |
 | `public/`, `fixtures/` | Static assets and demo imports |
 | `monitoring/`, `deploy/` | Monitoring configuration and a sample Linux service |
 | `tests/`, `tools/` | Automated checks, linting and a local benchmark |

@@ -1,53 +1,16 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { Mail } from 'lucide-react'
-import { SearchFeed, type Feed } from '../components/SearchFeed'
-import {
-  confirmAction,
-  Title,
-  Load,
-  api,
-  useData,
-  stamp,
-  store,
-  type Actions,
-  type User,
-} from '../components/ui'
+import { SearchFeed } from '../components/SearchFeed'
+import { confirmAction, Title, Load, api, useData, stamp, store } from '../components/ui'
 
-type EmailTest = {
-  id: number
-  state: string
-  attempts: number
-  error: string | null
-  updated: number
-}
-type Console = {
-  last_test: EmailTest | null
-  search1api: Feed
-  users: User[]
-  products: { id: number; title: string; variant: string; active: number; tracked: number }[]
-  providers: { code: string; enabled: number; last_sync: number | null }[]
-  jobs: {
-    id: number
-    kind: string
-    provider: string
-    state: string
-    attempts: number
-    error: string
-    updated: number
-  }[]
-  audit: { id: number; at: number; actor: number | null; event: string; detail: string }[]
-  metrics: Record<string, number>
-  heartbeat: number
-  observations: number
-}
-export default function Admin(actions: Actions) {
-  const state = useData<Console>('/admin', actions.version)
+export default function Admin(actions) {
+  const state = useData('/admin', actions.version)
   const d = state.data
   const [tab, set] = useState('Intake')
   const [busy, lock] = useState(false)
   const [batch, change] = useState(() => crypto.randomUUID())
   const [sending, setSending] = useState(false)
-  const [queued, setQueued] = useState<EmailTest | null>(null)
+  const [queued, setQueued] = useState(null)
   const latest = queued && (!d?.last_test || queued.id > d.last_test.id) ? queued : d?.last_test
   const pending = latest?.state === 'pending' || latest?.state === 'running'
   const { user, smtp } = actions.session
@@ -75,21 +38,21 @@ export default function Admin(actions: Actions) {
       return
     setSending(true)
     try {
-      const job = await api<EmailTest>('/admin/test-email', { confirm: true })
+      const job = await api('/admin/test-email', { confirm: true })
       setQueued(job)
       set('Jobs')
       state.retry()
       actions.notice('Test email queued. Follow its status in Jobs.')
     } catch (e) {
-      actions.notice((e as Error).message)
+      actions.notice(e.message)
       state.retry()
     } finally {
       setSending(false)
     }
   }
-  async function modify(path: string, data: unknown, post = false) {
+  async function modify(path, data, post = false) {
     const scope = path.split('/')[0]
-    const prompt: Record<string, string> = {
+    const prompt = {
       users: 'Changing this account will end its active sessions.',
       providers: 'This changes new imports only. Existing prices will stay visible.',
       products: 'Hidden products stop generating alerts until restored.',
@@ -101,21 +64,21 @@ export default function Admin(actions: Actions) {
       actions.refresh()
       actions.notice('Changes saved')
     } catch (e) {
-      actions.notice((e as Error).message)
+      actions.notice(e.message)
     }
   }
-  async function upload(e: FormEvent<HTMLFormElement>) {
+  async function upload(e) {
     e.preventDefault()
     const form = e.currentTarget,
       data = new FormData(form),
-      file = data.get('file') as File
+      file = data.get('file')
     if (file.size > 500000) return actions.notice('Maximum file size is 500 KB')
     lock(true)
     try {
-      const result = await api<{ rows: number; duplicate: boolean }>(
-        '/admin/imports/' + data.get('provider'),
-        { batch, content: await file.text() },
-      )
+      const result = await api('/admin/imports/' + data.get('provider'), {
+        batch,
+        content: await file.text(),
+      })
       actions.notice(
         result.duplicate
           ? 'Already imported'
@@ -125,7 +88,7 @@ export default function Admin(actions: Actions) {
       form.reset()
       actions.refresh()
     } catch (e) {
-      actions.notice((e as Error).message)
+      actions.notice(e.message)
     } finally {
       lock(false)
     }

@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-    Browser[React and TypeScript] --> API[Same origin FastAPI]
+    Browser[React and JavaScript] --> API[Same origin FastAPI]
     API --> Auth[Sessions and role checks]
     Auth --> Reads[Search and analytics]
     Auth --> Intake[Snapshot validation]

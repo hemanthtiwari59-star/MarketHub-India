@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   LayoutDashboard,
@@ -17,19 +17,7 @@ import {
   ArrowRight,
   UserRound,
 } from 'lucide-react'
-import {
-  api,
-  Close,
-  Empty,
-  go,
-  href,
-  Load,
-  useData,
-  type Actions,
-  type Filters,
-  type Lookup,
-  type Session,
-} from './components/ui'
+import { api, Close, Empty, go, href, Load, useData } from './components/ui'
 import { Overview } from './components/charts'
 import { Detail, Discover } from './pages/shop'
 import { Account, Inbox } from './pages/account'
@@ -37,7 +25,8 @@ import './style.css'
 
 const Reports = lazy(() => import('./pages/reports'))
 const Admin = lazy(() => import('./pages/admin'))
-class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
+
+class Guard extends Component {
   state = { broken: false }
   static getDerivedStateFromError() {
     return { broken: true }
@@ -52,15 +41,16 @@ class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
     )
   }
 }
+
 function App() {
   const [hash, navigate] = useState(location.hash)
   const [menu, open] = useState(false)
   const [message, notice] = useState('')
   const [version, change] = useState(0)
-  const search = useRef<HTMLInputElement>(null)
-  const [lookup, setLookup] = useState<Lookup>()
+  const search = useRef(null)
+  const [lookup, setLookup] = useState()
   const requestId = useRef(0)
-  const state = useData<Session>('/session', version)
+  const state = useData('/session', version)
   const [path, raw] = hash.slice(2).split('?')
   const [route = '', id] = (path || '').split('/')
   const params = Object.fromEntries(new URLSearchParams(raw))
@@ -70,9 +60,9 @@ function App() {
       open(false)
       window.scrollTo(0, 0)
     }
-    function key(e: KeyboardEvent) {
+    function key(e) {
       if (e.key === 'Escape') open(false)
-      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName)) {
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName)) {
         e.preventDefault()
         search.current?.focus()
       }
@@ -97,7 +87,7 @@ function App() {
   if (!state.data) return <Load {...state} />
   const session = state.data,
     user = session.user
-  async function searchProducts(destination: string, filters: Filters, amazonPage = 1) {
+  async function searchProducts(destination, filters, amazonPage = 1) {
     const raw = (filters.q || '').trim()
     const task = ++requestId.current
     let q = raw
@@ -123,7 +113,7 @@ function App() {
       return
     setLookup({ q, pending: true, amazonPage })
     try {
-      const result = await api<Lookup>(
+      const result = await api(
         '/discovery',
         amazonPage === 2 ? { q: raw, amazon_page: 2 } : { q: raw },
       )
@@ -137,10 +127,10 @@ function App() {
         change((x) => x + 1)
       }
     } catch (e) {
-      if (task === requestId.current) setLookup({ q, message: (e as Error).message })
+      if (task === requestId.current) setLookup({ q, message: e.message })
     }
   }
-  const actions: Actions = {
+  const actions = {
     session,
     version,
     notice,
@@ -149,7 +139,7 @@ function App() {
     lookup,
   }
   const elevated = user && user.role !== 'buyer'
-  const nav = (url: string, name: string, Icon: typeof Heart) => (
+  const nav = (url, name, Icon) => (
     <a
       key={url}
       aria-current={route === url ? 'page' : undefined}
@@ -243,7 +233,7 @@ function App() {
             className="row search"
             onSubmit={(e) => {
               e.preventDefault()
-              void searchProducts('discover', { q: search.current!.value })
+              void searchProducts('discover', { q: search.current.value })
             }}
           >
             <Search size={19} />
@@ -309,4 +299,5 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+
+createRoot(document.getElementById('root')).render(<App />)

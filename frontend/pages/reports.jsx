@@ -1,22 +1,9 @@
 import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { Dates, Drops, Rows, Summary } from '../components/charts'
-import {
-  api,
-  Empty,
-  Title,
-  Load,
-  prefix,
-  query,
-  range,
-  useData,
-  money,
-  type Actions,
-  type Filters,
-  type Report,
-} from '../components/ui'
+import { api, Empty, Title, Load, prefix, query, range, useData, money } from '../components/ui'
 
-function Bars({ values, price = false }: { values: Record<string, number>; price?: boolean }) {
+function Bars({ values, price = false }) {
   return (
     <>
       {Object.entries(values).map(([key, n]) => (
@@ -31,15 +18,16 @@ function Bars({ values, price = false }: { values: Record<string, number>; price
     </>
   )
 }
-export default function Reports({ session, version, notice }: Actions) {
+
+export default function Reports({ session, version, notice }) {
   const seller = session.user?.role === 'seller'
-  const [filters, set] = useState<Filters>(range(30, Date.now()))
+  const [filters, set] = useState(range(30, Date.now()))
   const [category, choose] = useState('')
   const [provider, select] = useState('')
   const [tracked, track] = useState(false)
-  const facets = useData<{ category: string[] }>('/facets')
+  const facets = useData('/facets')
   const path = '/reports?' + query({ ...filters, category, provider, tracked })
-  const state = useData<Report & { followed: string[] }>(path, version)
+  const state = useData(path, version)
   const report = state.data
   const following = report?.followed.includes(category)
   async function toggleCategory() {
@@ -48,7 +36,7 @@ export default function Reports({ session, version, notice }: Actions) {
       notice(following ? 'Removed category' : 'Category saved')
       state.retry()
     } catch (e) {
-      notice((e as Error).message)
+      notice(e.message)
     }
   }
   const rows = report ? [...report.rows] : []

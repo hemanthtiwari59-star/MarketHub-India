@@ -1,23 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Bell, Mail, UserRound } from 'lucide-react'
-import { api, href, go, Title, Empty, Load, useData, stamp, type Actions } from '../components/ui'
+import { api, href, go, Title, Empty, Load, useData, stamp } from '../components/ui'
 
-export function Account({
-  route,
-  token,
-  next,
-  actions,
-}: {
-  route: string
-  token?: string
-  next?: string
-  actions: Actions
-}) {
+export function Account({ route, token, next, actions }) {
   const { user, smtp } = actions.session
   const [busy, set] = useState(false)
   const [error, fail] = useState('')
   const [success, done] = useState('')
-  const titles: Record<string, string> = {
+  const titles = {
     login: 'Welcome back',
     register: 'Create your account',
     forgot: 'Forgot password',
@@ -28,7 +18,7 @@ export function Account({
   const settings = route === 'settings'
   const register = route === 'register'
   const password = ['login', 'register', 'reset'].includes(route)
-  async function submit(e: FormEvent<HTMLFormElement>) {
+  async function submit(e) {
     e.preventDefault()
     const data = Object.fromEntries(new FormData(e.currentTarget))
     const body = settings
@@ -50,7 +40,7 @@ export function Account({
       } else
         go(next && /^(product\/\d+|tracked|alerts|wishlist|inbox|settings)$/.test(next) ? next : '')
     } catch (e) {
-      fail((e as Error).message)
+      fail(e.message)
     } finally {
       set(false)
     }
@@ -187,26 +177,15 @@ export function Account({
   )
 }
 
-type Note = {
-  id: number
-  message: string
-  seen: number
-  delivery: string
-  created: number
-  product: number
-}
-export function Inbox(actions: Actions) {
+export function Inbox(actions) {
   const [page, set] = useState(1)
-  const state = useData<Note[]>(
-    '/notifications?page=' + page,
-    actions.version + actions.session.unread,
-  )
-  async function read(id: number) {
+  const state = useData('/notifications?page=' + page, actions.version + actions.session.unread)
+  async function read(id) {
     try {
       await api('/notifications/' + id + '/read', {})
       actions.refresh()
     } catch (e) {
-      actions.notice((e as Error).message)
+      actions.notice(e.message)
     }
   }
   return (
