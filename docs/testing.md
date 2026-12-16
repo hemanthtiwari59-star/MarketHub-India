@@ -1,8 +1,20 @@
 # Verification record · 16 December 2026
 
-The results below predate the JavaScript and JSX conversion. To check the current frontend, run `npm.cmd run lint` and `npm.cmd run build` after installing dependencies. ESLint reads JSX directly and Vite builds the browser bundle.
+## JavaScript and JSX frontend
 
-## Monitoring, history and Amazon update
+All 105 automated checks passed on commit `07e5492` with Python 3.13, Node.js 24 and temporary MongoDB replica sets on Windows. The two pytest groups ran separately. Linting and the production build also passed. Vite warned that it might discard Lucide's `use client` directives.
+
+| Checks | Result | Coverage |
+| --- | --- | --- |
+| JavaScript | 21 passed | Price and date formatting, query strings, product labels, chart ranges and tracking state |
+| API and backend | 77 passed | Accounts, access control, imports, alerts, provider responses, caching, migration, jobs and monitoring |
+| Headless Chrome | 7 passed | Buyer and admin workflows, search, price history, mobile layout, role changes, reports and CSV downloads |
+
+A separate demo launch using `python -m backend` served the compiled assets. The first connection attempt timed out. After waiting for the server's ready message, the health endpoint reported a healthy database and worker. The catalogue contained 12 demo products. Searching for Auralis Studio returned one product with 30 daily price points per store.
+
+The suite used simulated provider responses, a Redis protocol test double and local mail substitutes. It did not verify live Search1API results, external SMTP delivery, or running Docker services.
+
+## Earlier monitoring, history and Amazon update
 
 The earlier frontend built with Vite. Frontend lint and 21 JavaScript checks passed. Vite warned about ignored Lucide module directives. A network-free DOM check exercised the compiled UI for all four presets, custom and invalid dates, an empty period, a single point, the three grouping modes and the extra Amazon request. Eighteen synthetic history series checked the backend date bounds and grouping.
 
@@ -10,7 +22,7 @@ The updated OpenAPI schema contains 31 operations. Controlled Amazon responses e
 
 Both Compose configurations validated. All 20 dashboard expressions and five alert expressions passed a PromQL parser. Two monitoring tests checked a snapshot, field filtering, database failure reporting and the dashboard configuration. A simulated Docker command test checked the launch and stop paths. The Docker engine denied access, so container startup, live scrapes and Kibana ingestion still need a runtime check via [the monitoring guide](monitoring.md).
 
-During development, 41 backend and three Chrome tests passed before automatic review interrupted the runs because of an unexpected external telemetry connection. Those partial runs predate final edits. A complete pass on this release is unconfirmed. The previous migration checks below belong to the earlier release.
+During development, 41 backend and three Chrome tests passed before automatic review interrupted the runs because of an unexpected external telemetry connection. Those partial runs predate final edits. The previous migration checks below belong to the earlier release.
 
 ## Previous MongoDB migration
 
