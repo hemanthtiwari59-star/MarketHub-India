@@ -1,0 +1,5 @@
+dist/
+.venv/
+package-lock.json
+monitoring/grafana/dashboards/
+fixtures/

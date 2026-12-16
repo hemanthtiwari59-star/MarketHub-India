@@ -1,0 +1,22 @@
+[Unit]
+Description=MarketHub API and scheduled worker
+After=network-online.target
+
+[Service]
+Type=simple
+User=markethub
+Group=markethub
+WorkingDirectory=/opt/markethub
+EnvironmentFile=/etc/markethub.env
+ExecStart=/opt/markethub/.venv/bin/python -m backend
+Restart=on-failure
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/markethub
+
+[Install]
+WantedBy=multi-user.target

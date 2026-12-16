@@ -1,0 +1,11 @@
+apiVersion: 1
+datasources:
+  - name: MarketHub Prometheus
+    type: prometheus
+    uid: market-prom
+    url: http://prometheus:9090
+    access: proxy
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 15s

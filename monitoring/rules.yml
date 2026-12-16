@@ -1,0 +1,18 @@
+groups:
+  - name: markethub
+    rules:
+      - alert: MarketHubNoFreshSnapshot
+        expr: up{job="markethub"} == 0 or absent(markethub_snapshot_timestamp_seconds) or time() - markethub_snapshot_timestamp_seconds > 45
+        for: 30s
+      - alert: MarketHubComponentDown
+        expr: markethub_healthy{component=~"mongo|worker"} == 0
+        for: 1m
+      - alert: MarketHubHighErrorRate
+        expr: sum(rate(markethub_requests_total{status=~"5.."}[5m])) / sum(rate(markethub_requests_total[5m])) > 0.05
+        for: 2m
+      - alert: MarketHubSlowRequests
+        expr: histogram_quantile(0.95, sum by (le) (rate(markethub_request_seconds_bucket[5m]))) > 3
+        for: 5m
+      - alert: MarketHubBudgetExhausted
+        expr: markethub_attempts_remaining == 0
+        for: 1m

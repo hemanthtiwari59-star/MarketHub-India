@@ -1,0 +1,107 @@
+name: markethub-monitoring
+services:
+  exporter:
+    image: prom/node-exporter:v1.9.1
+    profiles: [metrics]
+    command:
+      [
+        '--collector.disable-defaults',
+        '--collector.textfile',
+        '--collector.textfile.directory=/metrics',
+      ]
+    volumes:
+      - '${MARKET_OBS_DIR:-./.monitor}/metrics:/metrics:ro'
+    networks: [measure]
+    read_only: true
+  prometheus:
+    image: prom/prometheus:v3.5.1
+    profiles: [metrics]
+    command:
+      [
+        '--config.file=/etc/prometheus/prometheus.yml',
+        '--storage.tsdb.path=/prometheus',
+        '--storage.tsdb.retention.time=7d',
+        '--storage.tsdb.retention.size=512MB',
+      ]
+    depends_on: [exporter]
+    ports: ['127.0.0.1:9090:9090']
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/rules.yml:/etc/prometheus/rules.yml:ro
+      - metrics-data:/prometheus
+    networks: [dashboards, measure]
+  grafana:
+    image: grafana/grafana:12.3.1
+    profiles: [metrics]
+    depends_on: [prometheus]
+    ports: ['127.0.0.1:3000:3000']
+    environment:
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/admin
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /dashboards/market.json
+    volumes:
+      - '${MARKET_OBS_DIR:-./.monitor}/grafana-password:/run/secrets/admin:ro'
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/dashboards:ro
+      - charts-data:/var/lib/grafana
+    networks: [dashboards, measure]
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.6
+    profiles: [logs]
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: 'false'
+      xpack.ml.enabled: 'false'
+      ingest.geoip.downloader.enabled: 'false'
+      ES_JAVA_OPTS: '-Xms512m -Xmx512m'
+    volumes: ['log-index:/usr/share/elasticsearch/data']
+    networks: [logging]
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' | grep -q 'timed_out.*false'",
+        ]
+      interval: 10s
+      timeout: 8s
+      retries: 20
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.19.6
+    profiles: [logs]
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      LS_JAVA_OPTS: '-Xms256m -Xmx256m'
+      XPACK_MONITORING_ENABLED: 'false'
+      PIPELINE_WORKERS: '1'
+    volumes:
+      - '${MARKET_OBS_DIR:-./.monitor}/logs:/events:ro'
+      - ./monitoring/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+      - reader-state:/usr/share/logstash/data
+    networks: [logging]
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.19.6
+    profiles: [logs]
+    ports: ['127.0.0.1:5601:5601']
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      TELEMETRY_ENABLED: 'false'
+      NODE_OPTIONS: '--max-old-space-size=768'
+    networks: [dashboards, logging]
+networks:
+  # Docker Desktop needs a non-internal network to publish the loopback ports.
+  dashboards: { driver: bridge }
+  measure: { internal: true }
+  logging: { internal: true }
+volumes:
+  metrics-data:
+  charts-data:
+  log-index:
+  reader-state:

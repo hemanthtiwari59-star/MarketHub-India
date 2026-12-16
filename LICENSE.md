@@ -1,0 +1,1 @@
+This project is provided to its owner for review and development. No public redistribution licence has been selected. Third-party packages retain their own licences. Marketplace names identify the supported sources. No endorsement, data licence or trademark rights are implied.
